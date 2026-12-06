@@ -8,11 +8,11 @@ namespace Domain.Entities;
 public class Participant
 {
     public long AccountId { get; init; }
-    public Account Account { get; init; }
+    public Account Account { get; init; } = null!;
     public byte RoleId { get; private set; }
-    public Role Role { get; private set; }
+    public Role Role { get; private set; } = null!;
     public long MatchId { get; init; }
-    public Match Match { get; init; }
+    public Match Match { get; init; } = null!;
     public bool IsSpectating { get; private set; }
     public string? SignalRConnectionId { get; private set; }
     
@@ -52,5 +52,5 @@ public class Participant
         SignalRConnectionId = signalRConnectionId;
     }
     
-    public ICollection<StoryPoint> StoryPoints { get; init; }
+    public ICollection<StoryPoint> StoryPoints { get; init; } = [];
 }

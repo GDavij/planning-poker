@@ -8,8 +8,8 @@ public class Match : IAggregate
 {
     public long MatchId { get; init; }
     public long AccountId { get; init; }
-    public Account Account { get; init; }
-    public string Description { get; private set; }
+    public Account Account { get; init; } = null!;
+    public string Description { get; private set; } = string.Empty;
     public bool HasStarted { get; private set; }
     public bool HasClosed { get; private set; }
 
