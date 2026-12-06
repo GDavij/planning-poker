@@ -6,12 +6,12 @@ import tseslint from "typescript-eslint";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 
 export default tseslint.config(
-  { ignores: ["dist"] },
+  { ignores: ["dist", "coverage"] },
   {
     extends: [
       js.configs.recommended,
       ...tseslint.configs.recommended,
-      ...eslintPluginPrettierRecommended,
+      eslintPluginPrettierRecommended,
     ],
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
@@ -28,7 +28,7 @@ export default tseslint.config(
         "warn",
         { allowConstantExport: true },
       ],
-      "eslint-plugin-prettier/recommended": [
+      "prettier/prettier": [
         "error",
         {},
         {

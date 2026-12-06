@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ListRolesQueryResponse } from "../../models/matches";
 import { listMatchRoles, startMatchAs } from "../../services/match.service";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 
 type CreateMatchFormData = {
   description: string;
@@ -145,10 +145,10 @@ export function CreateMatchPage() {
                   error={!!errors.shouldSpectate}
                   helperText={errors.shouldSpectate?.message}
                 >
-                  {/* @ts-ignore*/}
+                  {/* @ts-expect-error MUI MenuItem value type does not accept boolean */}
                   <MenuItem value={false}>No</MenuItem>
 
-                  {/* @ts-ignore*/}
+                  {/* @ts-expect-error MUI MenuItem value type does not accept boolean */}
                   <MenuItem value={true}>Yes</MenuItem>
                 </TextField>
               </Grid2>

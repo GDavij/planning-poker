@@ -27,17 +27,11 @@ export function HomeDashboard() {
     ListMatchesQueryResponse[]
   >([]);
 
-  const loadTop10CreatedMatches = () => {
-    setIsLoadingCreatedMatches(true);
-
+  useEffect(() => {
     listUserCreatedMatches(1, 50, abortController)
       .then((res) => setUserCreatedMatches(res.data))
       .catch(() => {})
       .finally(() => setIsLoadingCreatedMatches(false));
-  };
-
-  useEffect(() => {
-    loadTop10CreatedMatches();
   }, []);
 
   const createMatch = () => navigate("/dashboard/matches/new");
@@ -53,7 +47,7 @@ export function HomeDashboard() {
       .then(() => {
         alert("Share link copied to clipboard");
       })
-      .catch((err) => {
+      .catch(() => {
         alert("An Error occurred when coping from clipboard");
       });
   };

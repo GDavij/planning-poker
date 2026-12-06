@@ -57,12 +57,9 @@ jobs:
           retention-days: 14
 
   web-frontend:
-    # Known debt, tracked in MEM-195: npm ci needs --legacy-peer-deps (react-spring vs React 19)
-    # and the lockfile has open advisories. Reported, not gating, until the dependencies are fixed.
-    name: web-frontend (React, informational)
+    name: web-frontend (React, gating)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    continue-on-error: true
     defaults:
       run:
         working-directory: web-frontend
@@ -75,10 +72,23 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: web-frontend/package-lock.json
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx eslint . --quiet
+      - name: Unit and component tests with coverage
+        run: npm run test:coverage
       - run: npm run build
-      - name: Dependency audit (fails while advisories are open)
-        run: npm audit --audit-level=high
+      - name: Dependency audit
+        run: npm audit --audit-level=low
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: web-frontend-coverage
+          path: web-frontend/coverage/**
+          if-no-files-found: warn
+          retention-days: 14
 
   mobile:
     name: mobile (Flutter analyze, errors gate)

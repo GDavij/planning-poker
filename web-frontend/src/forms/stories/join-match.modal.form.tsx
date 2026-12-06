@@ -3,7 +3,6 @@ import { ModalHandlerState } from "../../models/form";
 import { Box, Button, Card, Modal, Stack, TextField } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
-import { useSnackbar } from "../../components/snackbar";
 import { useNavigate } from "react-router";
 
 export const useJoinMatchModal = create<ModalHandlerState<unknown>>()(
@@ -33,13 +32,13 @@ export function JoinMatchModal() {
 
   useEffect(() => {
     reset();
-    setIsJoiningMatch(false);
-  }, [isOpen]);
+  }, [isOpen, reset]);
 
   const join = (form: JoinMatchForm) => {
     setIsJoiningMatch(true);
 
     close();
+    setIsJoiningMatch(false);
 
     navigate(`/dashboard/matches/join/${form.matchNumber}`);
   };

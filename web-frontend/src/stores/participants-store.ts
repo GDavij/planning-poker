@@ -19,7 +19,7 @@ export const useParticipants = create<PartyParticipantsActions>((set) => ({
           p.votes.some((v) => v.storyId == storyId),
         )
       ) {
-        let currentVote = stateCopy.participants
+        const currentVote = stateCopy.participants
           .find((p) => p.accountId == accountId)!
           .votes.find((v) => v.storyId == storyId);
         currentVote!.hasVotedAlready = true;
