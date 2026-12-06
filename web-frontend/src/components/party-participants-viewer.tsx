@@ -9,7 +9,6 @@ import { useSnackbar } from "./snackbar";
 import { LocalFireDepartment, Timer } from "@mui/icons-material";
 import { useParticipants } from "../stores/participants-store";
 import { useMatch } from "../stores/match-store";
-import { useAuth } from "../stores/auth-store";
 
 export function PartyParticipantsViewer() {
   const matchId = Number(useParams()?.matchId);

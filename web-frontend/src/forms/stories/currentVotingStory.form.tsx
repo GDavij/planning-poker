@@ -1,6 +1,6 @@
 import { Stack, Typography } from "@mui/material";
 import { useSpring, animated } from "@react-spring/web";
-import { useState, useEffect, memo, useCallback } from "react";
+import { useEffect, memo, useCallback } from "react";
 import { AppCard } from "../../components/app-card";
 import { HighlightPaper } from "../../components/app-paper";
 import { useSnackbar } from "../../components/snackbar";
@@ -9,17 +9,25 @@ import { useDebounce } from "../../hooks/debounce";
 import { Story } from "../../models/matches";
 import { PartyParticipantsViewer } from "../../components/party-participants-viewer";
 import { useMatch } from "../../stores/match-store";
-import { listMatchStories } from "../../services/match.service";
 import { useParams } from "react-router";
 
 export function CurrenlyShowingStoryViewer() {
-  const matchId = Number(useParams().matchId);
+  useParams();
 
   const { signalRClient, registerEndpointFor, disconnectFromEndpointFor } =
     useSignalRContext();
   const { showInfo } = useSnackbar();
 
   const { showStory, currentShowingStory, stories } = useMatch();
+
+  const [animationProps, api] = useSpring(
+    {
+      from: { transform: "translateX(-100%)" },
+      to: { transform: "translateX(0%)" },
+      config: { tension: 200, friction: 20 },
+    },
+    [currentShowingStory?.storyId],
+  );
 
   const handleSelectStory = useCallback(
     (storyId: number) => {
@@ -38,21 +46,12 @@ export function CurrenlyShowingStoryViewer() {
         showInfo(`Someone selected story "${storyToAnalyze.name}" to be voted`);
       }
     },
-    [stories],
+    [stories, api, showInfo, showStory],
   );
 
   const { debouncedFn } = useDebounce<number, (storyId: number) => void>(
     handleSelectStory,
     400,
-  );
-
-  const [animationProps, api] = useSpring(
-    {
-      from: { transform: "translateX(-100%)" },
-      to: { transform: "translateX(0%)" },
-      config: { tension: 200, friction: 20 },
-    },
-    [currentShowingStory?.storyId],
   );
 
   useEffect(() => {

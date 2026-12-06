@@ -1,8 +1,5 @@
 import { create } from "zustand";
-import {
-  EditStoryModalStateHandler,
-  ModalHandlerState,
-} from "../../models/form";
+import { EditStoryModalStateHandler } from "../../models/form";
 import { Box, Button, Card, Modal, Stack, TextField } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
@@ -42,13 +39,12 @@ export function CreateStoryFormModal() {
 
   useEffect(() => {
     reset(story as CreateStoryForm);
-    setIsSavingStory(false);
-  }, [isOpen]);
+  }, [isOpen, reset, story]);
 
   const save = (form: CreateStoryForm) => {
     setIsSavingStory(true);
     if (story !== null) {
-      let storyToUpdate: Story = {
+      const storyToUpdate: Story = {
         ...story,
         name: form.name,
         storyNumber: form.storyNumber,
@@ -57,7 +53,10 @@ export function CreateStoryFormModal() {
       updateStory(storyToUpdate)
         .then(() => showSuccess("Story updated with Success!"))
         .catch(() => showError("Failed to update Story"))
-        .finally(close);
+        .finally(() => {
+          setIsSavingStory(false);
+          close();
+        });
     } else {
       const storyToAdd: Partial<Story> = {
         matchId,

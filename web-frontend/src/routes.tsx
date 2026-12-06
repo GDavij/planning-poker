@@ -1,7 +1,6 @@
 import { createBrowserRouter, Outlet } from "react-router";
 import { UnauthenticatedLayout } from "./layout/unauthenticated.layout";
 import { CssBaseline } from "@mui/material";
-import { LandingPage } from "./pages/landing-page";
 import { SignInPage } from "./pages/auth/signin/signin";
 import { HomeDashboard } from "./pages/dashboard/home.dashboard";
 import { MatchGamePage } from "./layout/match-connection.layout";

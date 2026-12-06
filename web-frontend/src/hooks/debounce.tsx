@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback, useState } from "react";
+import { useRef, useEffect, useCallback } from "react";
 
 /**
  * Options for the debounce hook
@@ -21,7 +21,7 @@ interface DebounceOptions {
   maxWait?: number;
 }
 
-export function useDebounce<TArg, T extends (arg: TArg) => any>(
+export function useDebounce<TArg, T extends (arg: TArg) => unknown>(
   fn: T,
   delay: number,
   options: DebounceOptions = { leading: false, trailing: true },

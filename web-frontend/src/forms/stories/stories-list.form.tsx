@@ -20,7 +20,7 @@ import {
 import { styled } from "@mui/material/styles";
 import { DndProvider, useDrag, useDrop } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import { animated, useSpring, useTransition } from "@react-spring/web";
+import { animated, useTransition } from "@react-spring/web";
 import { useCreateStoryFormModal } from "./create-story.modal.form";
 import { useListSettleDetector } from "../../hooks/use-list-settle-detector";
 import { useSnackbar } from "../../components/snackbar";
@@ -29,14 +29,14 @@ import { useConfirmation } from "../../components/confirmation-dialog";
 import { AppCard } from "../../components/app-card";
 import { useMatch } from "../../stores/match-store";
 
-const StoriesContainer = styled(Stack)(({ theme }) => ({
+const StoriesContainer = styled(Stack)(() => ({
   borderRight: "2px solid #eef",
   flex: 1,
   overflow: "auto",
   margin: 4,
 }));
 
-const StoryItem = styled(Stack)(({ theme }) => ({
+const StoryItem = styled(Stack)(() => ({
   minHeight: 100,
   background: "#fefeff",
   border: "1px solid #fff",
@@ -46,7 +46,7 @@ const StoryItem = styled(Stack)(({ theme }) => ({
 
 const AnimatedStoryItem = animated(StoryItem);
 
-const StoryActions = styled(Stack)(({ theme }) => ({
+const StoryActions = styled(Stack)(() => ({
   minHeight: 120,
   background: "#ddf",
   borderTop: "2px solid #fff",
@@ -128,7 +128,7 @@ export function StoryCard({ story, index, moveStory }: StoryCardProps) {
     },
   });
 
-  const [{ isDragging }, drag] = useDrag({
+  const [, drag] = useDrag({
     type: "story",
     item: () => {
       return { id: story.storyId, index };
@@ -138,18 +138,9 @@ export function StoryCard({ story, index, moveStory }: StoryCardProps) {
     }),
   });
 
-  const springProps = useSpring({
-    scale: isDragging ? 1.05 : 1,
-    boxShadow: isDragging
-      ? "0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23)"
-      : "0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)",
-    opacity: isDragging ? 0.8 : 1,
-    immediate: (key) => key === "opacity" && !isDragging,
-    config: { mass: 1, tension: 500, friction: 40 },
-  });
-
-  const opacity = isDragging ? 0.4 : 1;
-  drag(drop(ref));
+  useEffect(() => {
+    drag(drop(ref));
+  }, [drag, drop]);
 
   const handleEdit = useCallback(
     (story: Story) => {
@@ -276,13 +267,14 @@ export function StoriesListForm() {
 
   const matchId = Number(useParams()?.matchId);
   const syncFetchStories = useMemo(() => listMatchStories(matchId), [matchId]);
+  const { stories, setStories, setStoriesFunc } = useMatch();
   const { open } = useCreateStoryFormModal();
   const { showSuccess, showError } = useSnackbar();
   const { confirm } = useConfirmation();
 
   useEffect(() => {
     syncFetchStories.then((stories) => setStories(stories));
-  }, [syncFetchStories]);
+  }, [syncFetchStories, setStories]);
 
   useEffect(() => {
     disconnectFromEndpointFor(signalRClient, "updatestoriesofmatchwith").then(
@@ -306,8 +298,6 @@ export function StoriesListForm() {
     //   disconnectFromEndpointFor(signalRClient, "MatchClosed");
     // };
   });
-
-  const { stories, setStories, setStoriesFunc } = useMatch();
 
   // Use a ref to measure actual story heights
   const storyRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -378,26 +368,30 @@ export function StoriesListForm() {
           await updateStory(story);
         }
 
-        return Promise.resolve().then(() => {
-          showSuccess("Update Stories with Success");
-          haveAppliedCallback();
-        });
+        showSuccess("Update Stories with Success");
       } catch {
-        return Promise.reject(() => {
-          showError("An Error occurred while Updating Stories");
-        });
+        showError("An Error occurred while Updating Stories");
+        throw new Error("Failed to update stories");
       }
     },
-    [stories, matchId],
+    [showError, showSuccess],
   );
+
+  const appliedCallbackRef = useRef<() => void>(() => {});
 
   const { hasDetectedChanges, haveAppliedCallback } = useListSettleDetector(
     stories,
     1000,
-    (stories) => {
-      saveStoriesOrder(stories);
+    (settledStories) => {
+      saveStoriesOrder(settledStories)
+        .then(() => appliedCallbackRef.current())
+        .catch(() => {});
     },
   );
+
+  useEffect(() => {
+    appliedCallbackRef.current = haveAppliedCallback;
+  }, [haveAppliedCallback]);
 
   const forceUpdateStories = () => {
     saveStoriesOrder(stories);
