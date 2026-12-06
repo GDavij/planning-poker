@@ -91,7 +91,7 @@ jobs:
           retention-days: 14
 
   mobile:
-    name: mobile (Flutter analyze, errors gate)
+    name: mobile (Flutter lockfile, OSV, analyze, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -105,9 +105,71 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.47.9
-      - run: flutter pub get
-      # Only errors fail the job; existing warnings/infos are reported. No tests exist under mobile/mobile/test.
-      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Restore dependencies (enforced lockfile)
+        run: flutter pub get --enforce-lockfile
+      - name: Prepare placeholder .env for asset bundle check
+        run: test -f .env || cp .env.example .env
+      - name: OSV vulnerability scan (pubspec.lock)
+        run: |
+          python3 - <<'PY'
+          import json, re, sys, urllib.request
+
+          text = open("pubspec.lock").read()
+          queries = []
+          pkg = None
+          source = None
+          for line in text.splitlines():
+              m = re.match(r"^  ([a-zA-Z0-9_]+):$", line)
+              if m:
+                  pkg = m.group(1)
+                  source = None
+                  continue
+              if pkg:
+                  ms = re.match(r"^    source: (\S+)$", line)
+                  if ms:
+                      source = ms.group(1)
+                  mv = re.match(r'^    version: "([^"]+)"$', line)
+                  if mv and source == "hosted":
+                      queries.append({"package": {"name": pkg, "ecosystem": "Pub"}, "version": mv.group(1)})
+                      pkg = None
+
+          req = urllib.request.Request(
+              "https://api.osv.dev/v1/querybatch",
+              data=json.dumps({"queries": queries}).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          with urllib.request.urlopen(req, timeout=30) as r:
+              res = json.load(r)
+
+          vulns = [
+              (q["package"]["name"], q["version"], [v["id"] for v in item.get("vulns", [])])
+              for q, item in zip(queries, res.get("results", []))
+              if item.get("vulns")
+          ]
+          lines = [f"Checked {len(queries)} hosted Pub packages; vulnerabilities: {len(vulns)}"]
+          for name, ver, ids in vulns:
+              lines.append(f"- {name} {ver}: {', '.join(ids)}")
+          report = "\n".join(lines) + "\n"
+          open("osv-pub-report.txt", "w").write(report)
+          print(report, end="")
+          if vulns:
+              print("::error::OSV vulnerabilities found in pubspec.lock", file=sys.stderr)
+              sys.exit(1)
+          PY
+      # Only errors fail analyze; existing warnings/infos in legacy mobile code are reported.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Unit and widget tests with coverage
+        run: flutter test --coverage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mobile-test-and-coverage
+          path: |
+            mobile/mobile/coverage/**
+            mobile/mobile/osv-pub-report.txt
+          if-no-files-found: warn
+          retention-days: 14
 
   dependency-review:
     if: github.event_name == 'pull_request'
