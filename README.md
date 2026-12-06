@@ -17,31 +17,42 @@ The database for this web application was modeled using [ERD Editor](https://erd
 - **Entity Relationship Diagram (ERD):**
   - [Version 1](./docs/erd/v1.json)
 
-**Current Version:**  
+**Current Version:**
 ![Version 1](./docs/erd/builds/v1.erd.png)
 
 ### Use Cases
 
-Not defined yet.
+- **Match Lifecycle:** Create planning matches, join as voter or spectator, approve join requests, and close matches.
+- **Story Management:** Add, update, reorder, select, and delete stories within a match.
+- **Real-Time Voting:** Submit and update story-point votes with SignalR notifications when participants vote or complete voting.
 
-## Technical Knowledge You Can Learn
+## Architecture & Stack
 
-This project incorporates the following technologies and concepts:
+- **Backend (`services/`):** .NET 10 (`net10.0`) with ASP.NET Core, SignalR, Entity Framework Core (SQL Server), Firebase Authentication, OpenAPI/Scalar, and Application Insights.
+- **Web Frontend (`web-frontend/`):** React + TypeScript + Material-UI.
+- **Mobile (`mobile/mobile/`):** Flutter (`^3.7.2`).
+- **Tests (`services/Application.Tests/`):** xUnit, Shouldly, NSubstitute, and EF Core InMemory for deterministic offline unit tests.
 
-### Backend (`C#`)
+## Local Setup & Verification
 
-- **OAuth Firebase Integration**
-- **ASP.NET Core**
-- **SignalR** (Real-Time Communication Library)
-- **CQRS** (Command Query Responsibility Segregation)
-- **Notification Pattern** (Replaces Domain Exceptions)
-- **Layered Architecture** (Feature-Based Organization)
+### Prerequisites
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server (for running the API against a database) and a Firebase project (for JWT authentication)
 
-### Frontend (`TypeScript`)
+### Build & Run Tests (Offline)
 
-- **React.js**
-- **Material-UI** (React.js Component Library)
-- **Layered Architecture** (Feature-Based Organization)
+```bash
+dotnet build services/services.sln --no-incremental
+dotnet test services/services.sln --no-build
+```
+
+### Run the API
+
+Configure `ConnectionStrings:DefaultConnection` and Firebase settings via `dotnet user-secrets` or environment variables, then run:
+
+```bash
+dotnet run --project services/WebApi/WebApi.csproj
+```
 
 ## Screenshots
 

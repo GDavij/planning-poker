@@ -23,8 +23,8 @@ public class FirebaseUser : ICurrentAccount
         {
             if (_accountId == 0)
             {
-                var accountId = _httpContextAccessor.HttpContext.User.Claims
-                    .FirstOrDefault(c => c.Type == "user_id")!.Value;
+                var accountId = _httpContextAccessor.HttpContext?.User.Claims
+                    .FirstOrDefault(c => c.Type == "user_id")?.Value;
 
                 if (string.IsNullOrWhiteSpace(accountId))
                 {

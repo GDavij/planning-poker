@@ -7,8 +7,8 @@ public class Story
 {
     public long StoryId { get; init; }
     public long MatchId { get; init; }
-    public Match Match { get; init; }
-    public string Name { get; private set; }
+    public Match Match { get; init; } = null!;
+    public string Name { get; private set; } = string.Empty;
     public string? StoryNumber { get; private set; }
     public short Order { get; private set; }
     public ICollection<StoryPoint> StoryPoints { get; private set; } = [];

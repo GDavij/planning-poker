@@ -7,8 +7,8 @@ public class Account
     public long AccountId { get; init; }
     public string? FirebaseUserId { get; private set; }
     public string? PhotoUrl { get; private set; }
-    public string Email { get; private set; }
-    public string Name { get; private set; }
+    public string Email { get; private set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
     public bool Deleted { get; private set; }
     public bool IsAdmin { get; private set; }
     
